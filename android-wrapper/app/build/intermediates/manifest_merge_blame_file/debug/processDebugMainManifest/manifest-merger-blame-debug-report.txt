@@ -1,0 +1,42 @@
+1<?xml version="1.0" encoding="utf-8"?>
+2<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+3    package="com.noahnexora.moviewatch"
+4    android:versionCode="1"
+5    android:versionName="1.0" >
+6
+7    <uses-sdk
+8        android:minSdkVersion="23"
+9        android:targetSdkVersion="35" />
+10
+11    <uses-permission android:name="android.permission.INTERNET" />
+11-->C:\Users\Денис Кожадеев\Documents\ChatGPT\project\android-wrapper\app\src\main\AndroidManifest.xml:1:70-131
+11-->C:\Users\Денис Кожадеев\Documents\ChatGPT\project\android-wrapper\app\src\main\AndroidManifest.xml:1:87-129
+12
+13    <application
+13-->C:\Users\Денис Кожадеев\Documents\ChatGPT\project\android-wrapper\app\src\main\AndroidManifest.xml:1:131-434
+14        android:debuggable="true"
+15        android:extractNativeLibs="false"
+16        android:label="Мой просмотр"
+16-->C:\Users\Денис Кожадеев\Documents\ChatGPT\project\android-wrapper\app\src\main\AndroidManifest.xml:1:176-204
+17        android:theme="@style/AppTheme" >
+17-->C:\Users\Денис Кожадеев\Documents\ChatGPT\project\android-wrapper\app\src\main\AndroidManifest.xml:1:144-175
+18        <activity
+18-->C:\Users\Денис Кожадеев\Documents\ChatGPT\project\android-wrapper\app\src\main\AndroidManifest.xml:1:205-420
+19            android:name="com.noahnexora.moviewatch.MainActivity"
+19-->C:\Users\Денис Кожадеев\Documents\ChatGPT\project\android-wrapper\app\src\main\AndroidManifest.xml:1:215-243
+20            android:exported="true" >
+20-->C:\Users\Денис Кожадеев\Documents\ChatGPT\project\android-wrapper\app\src\main\AndroidManifest.xml:1:244-267
+21            <intent-filter>
+21-->C:\Users\Денис Кожадеев\Documents\ChatGPT\project\android-wrapper\app\src\main\AndroidManifest.xml:1:268-409
+22                <action android:name="android.intent.action.MAIN" />
+22-->C:\Users\Денис Кожадеев\Documents\ChatGPT\project\android-wrapper\app\src\main\AndroidManifest.xml:1:283-334
+22-->C:\Users\Денис Кожадеев\Documents\ChatGPT\project\android-wrapper\app\src\main\AndroidManifest.xml:1:291-332
+23
+24                <category android:name="android.intent.category.LAUNCHER" />
+24-->C:\Users\Денис Кожадеев\Documents\ChatGPT\project\android-wrapper\app\src\main\AndroidManifest.xml:1:334-393
+24-->C:\Users\Денис Кожадеев\Documents\ChatGPT\project\android-wrapper\app\src\main\AndroidManifest.xml:1:344-391
+25            </intent-filter>
+26        </activity>
+27    </application>
+28
+29</manifest>
