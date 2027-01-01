@@ -34,6 +34,28 @@ export default { async fetch(request, env) {
         if (j.title || j.thumbnail_url) return new Response(JSON.stringify({url:target.href,title:j.title||'',description:j.author_name||'',image:j.thumbnail_url||'',source:'vk-oembed'}), {headers:headers(origin)});
       }
     }
+    // Jina's public reader can render pages that reject ordinary bot requests.
+    // Kinopoisk also has a stable poster URL pattern that needs no API key.
+    const kpId = host === 'kinopoisk.ru' && (target.pathname.match(/\/film\/(\d+)/) || target.pathname.match(/\/series\/(\d+)/));
+    if (kpId) {
+      const image = 'https://st.kp.yandex.net/images/film_iphone/iphone360_' + kpId[1] + '.jpg';
+      try {
+        const jr = await fetch('https://r.jina.ai/http://' + target.host + target.pathname, {headers:{'Accept':'text/plain','User-Agent':'Mozilla/5.0'}});
+        const text = await jr.text();
+        const title = (text.match(/^Title:\s*(.+)$/m)||[])[1] || '';
+        return new Response(JSON.stringify({url:target.href,title:title.trim() || ('Кинопоиск фильм ' + kpId[1]),description:'',image,source:'kinopoisk-poster'}), {headers:headers(origin)});
+      } catch (_) {}
+      return new Response(JSON.stringify({url:target.href,title:'Кинопоиск фильм ' + kpId[1],description:'',image,source:'kinopoisk-poster'}), {headers:headers(origin)});
+    }
+    if (host === 'wink.ru') {
+      try {
+        const jr = await fetch('https://r.jina.ai/http://' + target.host + target.pathname, {headers:{'Accept':'text/plain','User-Agent':'Mozilla/5.0'}});
+        const text = await jr.text();
+        const title = (text.match(/^Title:\s*(.+)$/m)||[])[1] || '';
+        const imgs = [...text.matchAll(/!\[[^\]]*\]\((https?:\/\/[^)]+)\)/g)].map(m=>m[1]).filter(x=>!/logo|favicon/i.test(x));
+        if (title || imgs[0]) return new Response(JSON.stringify({url:target.href,title:title.trim(),description:'',image:imgs[0]||'',source:'wink-reader'}), {headers:headers(origin)});
+      } catch (_) {}
+    }
     const upstream = await fetch(target.href, {headers:{'User-Agent':'Mozilla/5.0 (compatible; MovieTrackerPreview/1.0)'}, redirect:'follow'});
     if (!upstream.ok) throw new Error('upstream '+upstream.status);
     const html = await upstream.text();
