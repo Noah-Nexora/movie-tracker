@@ -15,13 +15,32 @@ export default { async fetch(request, env) {
   let target; try { target = new URL(raw); } catch { return new Response(JSON.stringify({error:'invalid url'}), {status:400,headers:headers(origin)}); }
   if (!['http:','https:'].includes(target.protocol) || !allowed.has(target.hostname.replace(/^www\./,''))) return new Response(JSON.stringify({error:'host is not allowed'}), {status:403,headers:headers(origin)});
   try {
+    // Service APIs expose poster data even when the public page is rendered dynamically.
+    const host = target.hostname.replace(/^www\./, '');
+    const rutubeId = host === 'rutube.ru' && (target.pathname.match(/\/video\/([a-z0-9]+)/i) || target.pathname.match(/\/play\/video\/([a-z0-9]+)/i));
+    if (rutubeId) {
+      const api = await fetch('https://rutube.ru/api/video/' + rutubeId[1] + '/', {headers:{'User-Agent':'Mozilla/5.0','Accept':'application/json'}});
+      if (api.ok) {
+        const j = await api.json();
+        const image = j.thumbnail_url || j.thumbnail || j.poster_url || (j.video && (j.video.thumbnail_url || j.video.thumbnail));
+        const title = j.title || j.name || '';
+        if (title || image) return new Response(JSON.stringify({url:target.href,title,description:j.description||'',image:image||'',source:'rutube-api'}), {headers:headers(origin)});
+      }
+    }
+    if ((host === 'vkvideo.ru' || host === 'vk.com') && target.pathname.includes('video')) {
+      const oe = await fetch('https://vk.com/oembed?format=json&url=' + encodeURIComponent(target.href), {headers:{'User-Agent':'Mozilla/5.0','Accept':'application/json'}});
+      if (oe.ok) {
+        const j = await oe.json();
+        if (j.title || j.thumbnail_url) return new Response(JSON.stringify({url:target.href,title:j.title||'',description:j.author_name||'',image:j.thumbnail_url||'',source:'vk-oembed'}), {headers:headers(origin)});
+      }
+    }
     const upstream = await fetch(target.href, {headers:{'User-Agent':'Mozilla/5.0 (compatible; MovieTrackerPreview/1.0)'}, redirect:'follow'});
     if (!upstream.ok) throw new Error('upstream '+upstream.status);
     const html = await upstream.text();
-    const meta = (names) => { for (const n of names) { const re = new RegExp(`<meta[^>]+(?:property|name)=["']${n}["'][^>]+content=["']([^"']+)["'][^>]*>`, 'i'); const m = html.match(re); if (m) return m[1]; } return ''; };
+    const meta = (names) => { for (const n of names) { const re = new RegExp(`<meta[^>]+(?:property|name)=["']${n}["'][^>]+content=["']([^"']+)["'][^>]*>|<meta[^>]+content=["']([^"']+)["'][^>]+(?:property|name)=["']${n}["'][^>]*>`, 'i'); const m = html.match(re); if (m) return m[1] || m[2]; } return ''; };
     const title = meta(['og:title','twitter:title']) || ((html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)||[])[1]||'').trim();
     const description = meta(['og:description','twitter:description','description']);
-    const image = meta(['og:image','og:image:url','twitter:image']);
+    const image = meta(['og:image','og:image:url','twitter:image','twitter:image:src']);
     const decode = s => s.replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#x27;/g,"'");
     return new Response(JSON.stringify({url:target.href,title:decode(title),description:decode(description),image:decode(image),source:'cloudflare-html-parser'}), {headers:headers(origin)});
   }
