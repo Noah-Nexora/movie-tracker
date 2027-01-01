@@ -1,4 +1,4 @@
-const allowed = new Set(['youtube.com','youtu.be','rutube.ru','wink.ru','vkvideo.ru','vk.com','kinopoisk.ru','netflix.com']);
+const allowed = new Set(['youtube.com','youtu.be','rutube.ru','wink.ru','vkvideo.ru','vk.com','kinopoisk.ru','netflix.com','i.ytimg.com','ytimg.com','st.kp.yandex.net','pic.rtbcdn.ru','nflxso.net']);
 const headers = origin => ({
   'Access-Control-Allow-Origin': origin || 'https://noah-nexora.github.io',
   'Access-Control-Allow-Methods': 'GET, OPTIONS',
@@ -11,6 +11,11 @@ export default { async fetch(request, env) {
   const origin = request.headers.get('Origin') || '';
   if (request.method === 'OPTIONS') return new Response(null, {status:204, headers:headers(origin)});
   const u = new URL(request.url); const raw = u.searchParams.get('url');
+  if (u.pathname === '/image') {
+    if (!raw) return new Response('url is required', {status:400, headers:headers(origin)});
+    let imageUrl; try { imageUrl = new URL(raw); if(!['http:','https:'].includes(imageUrl.protocol) || !allowed.has(imageUrl.hostname.replace(/^www\\./,''))) throw Error('blocked'); } catch (_) { return new Response('invalid url', {status:400, headers:headers(origin)}); }
+    try { const r = await fetch(imageUrl.href, {headers:{'User-Agent':'Mozilla/5.0'}, redirect:'follow'}); const type=(r.headers.get('content-type')||'').split(';')[0].toLowerCase(); if(!r.ok || !type.startsWith('image/')) throw Error('not image'); const bytes=await r.arrayBuffer(); if(bytes.byteLength>5*1024*1024) throw Error('too large'); return new Response(bytes,{headers:{...headers(origin),'Content-Type':type,'Cache-Control':'public, max-age=86400'}}); } catch (_) { return new Response('image unavailable',{status:502,headers:cors(origin,env)}); }
+  }
   if (!raw) return new Response(JSON.stringify({error:'url is required'}), {status:400,headers:headers(origin)});
   let target; try { target = new URL(raw); } catch { return new Response(JSON.stringify({error:'invalid url'}), {status:400,headers:headers(origin)}); }
   if (!['http:','https:'].includes(target.protocol) || !allowed.has(target.hostname.replace(/^www\./,''))) return new Response(JSON.stringify({error:'host is not allowed'}), {status:403,headers:headers(origin)});
