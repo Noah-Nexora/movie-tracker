@@ -1,0 +1,10 @@
+name = "movie-preview-worker"
+main = "src/index.js"
+compatibility_date = "2026-01-01"
+
+[[r2_buckets]]
+binding = "PREVIEWS"
+bucket_name = "movie-preview-images"
+
+[vars]
+ALLOWED_ORIGINS = "https://noah-nexora.github.io,https://noah-nexora.github.io/movie-tracker"
