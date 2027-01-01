@@ -1,4 +1,9 @@
 plugins { id "com.android.application" }
+def signingFile = rootProject.file('keystore.properties')
+def signing = new Properties()
+if (signingFile.exists()) signing.load(new FileInputStream(signingFile))
 android { namespace "com.noahnexora.moviewatch"; compileSdk 35
   defaultConfig { applicationId "com.noahnexora.moviewatch"; minSdk 23; targetSdk 35; versionCode 1; versionName "1.0" }
+  signingConfigs { release { if (signingFile.exists()) { storeFile rootProject.file(signing['storeFile']); storePassword signing['storePassword']; keyAlias signing['keyAlias']; keyPassword signing['keyPassword'] } } }
+  buildTypes { release { minifyEnabled false; if (signingFile.exists()) signingConfig signingConfigs.release } }
 }
