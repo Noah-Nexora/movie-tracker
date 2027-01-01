@@ -13,7 +13,7 @@ export default { async fetch(request, env) {
   const u = new URL(request.url); const raw = u.searchParams.get('url');
   if (u.pathname === '/image') {
     if (!raw) return new Response('url is required', {status:400, headers:headers(origin)});
-    let imageUrl; try { imageUrl = new URL(raw); if(!['http:','https:'].includes(imageUrl.protocol) || !allowed.has(imageUrl.hostname.replace(/^www\\./,''))) throw Error('blocked'); } catch (_) { return new Response('invalid url', {status:400, headers:headers(origin)}); }
+    let imageUrl; try { imageUrl = new URL(raw); if(!['http:','https:'].includes(imageUrl.protocol) || (!allowed.has(imageUrl.hostname.replace(/^www\\./,'')) && !imageUrl.hostname.endsWith('.nflxso.net'))) throw Error('blocked'); } catch (_) { return new Response('invalid url', {status:400, headers:headers(origin)}); }
     try { const r = await fetch(imageUrl.href, {headers:{'User-Agent':'Mozilla/5.0'}, redirect:'follow'}); const type=(r.headers.get('content-type')||'').split(';')[0].toLowerCase(); if(!r.ok || !type.startsWith('image/')) throw Error('not image'); const bytes=await r.arrayBuffer(); if(bytes.byteLength>5*1024*1024) throw Error('too large'); return new Response(bytes,{headers:{...headers(origin),'Content-Type':type,'Cache-Control':'public, max-age=86400'}}); } catch (_) { return new Response('image unavailable',{status:502,headers:cors(origin,env)}); }
   }
   if (!raw) return new Response(JSON.stringify({error:'url is required'}), {status:400,headers:headers(origin)});
